@@ -6,12 +6,17 @@ import com.example.taskly.data.auth.service.AuthApiService
 import com.example.taskly.data.network.createHttpClient
 import com.example.taskly.data.repository.AuthRepositoryImpl
 import com.example.taskly.data.repository.OnboardingRepositoryImpl
+import com.example.taskly.data.repository.TodoRepositoryImpl
 import com.example.taskly.data.security.AppSecureStorage
 import com.example.taskly.data.security.SecureStorage
+import com.example.taskly.data.todo.service.AppTodoApiService
+import com.example.taskly.data.todo.service.TodoApiService
 import com.example.taskly.domain.common.ApiResult
 import com.example.taskly.domain.repository.AuthRepository
 import com.example.taskly.domain.repository.OnboardingRepository
+import com.example.taskly.domain.repository.TodoRepository
 import com.example.taskly.domain.usecase.GetCurrentUserUseCase
+import com.example.taskly.domain.usecase.GetTodosPageUseCase
 import com.example.taskly.domain.usecase.IsLoggedInUseCase
 import com.example.taskly.domain.usecase.IsOnboardingCompletedUseCase
 import com.example.taskly.domain.usecase.LoginUseCase
@@ -83,6 +88,8 @@ val networkModule = module {
         AppAuthApiService(plainClient = get(named(PLAIN_CLIENT)), apiClient = get(named(API_CLIENT)))
     }
     singleOf(::AuthRepositoryImpl) { bind<AuthRepository>() }
+    single<TodoApiService> { AppTodoApiService(get(named(API_CLIENT))) }
+    singleOf(::TodoRepositoryImpl) { bind<TodoRepository>() }
 }
 
 val appModule = module {
@@ -96,6 +103,7 @@ val appModule = module {
     factoryOf(::LogoutUseCase)
     factoryOf(::IsLoggedInUseCase)
     factoryOf(::GetCurrentUserUseCase)
+    factoryOf(::GetTodosPageUseCase)
 
     viewModelOf(::OnboardingViewModel)
     viewModelOf(::HomeViewModel)

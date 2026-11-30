@@ -58,4 +58,11 @@
     <string name="error_unknown">Щось пішло не так</string>
     <string name="greeting_no_name">Доброго ранку</string>
     <string name="sign_out">Вийти</string>
+
+    <string name="retry">Повторити</string>
+    <string name="todos_empty">Справ поки немає</string>
+    <string name="select_todo">Оберіть справу, щоб побачити деталі</string>
+    <string name="todo_number">Справа №%1$d</string>
+    <string name="todo_status_done">Виконано</string>
+    <string name="todo_status_active">У процесі</string>
 </resources>

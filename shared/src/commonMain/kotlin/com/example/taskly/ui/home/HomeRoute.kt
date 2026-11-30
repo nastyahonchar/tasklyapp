@@ -9,6 +9,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.paging.compose.collectAsLazyPagingItems
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
@@ -32,8 +33,13 @@ fun HomeRoute(
     if (state.isChecking) {
         Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background))
     } else {
+        val todos = viewModel.todos.collectAsLazyPagingItems()
+        val filter by viewModel.filter.collectAsState()
         HomeScreen(
             userName = state.userName,
+            todos = todos,
+            filter = filter,
+            onFilterSelected = viewModel::selectFilter,
             onResetOnboarding = { viewModel.onIntent(HomeIntent.ShowOnboardingAgain) },
             onSignOut = { viewModel.onIntent(HomeIntent.SignOut) },
         )

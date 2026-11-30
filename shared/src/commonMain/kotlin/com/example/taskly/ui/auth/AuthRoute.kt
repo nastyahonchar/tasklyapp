@@ -7,12 +7,12 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import com.example.taskly.domain.common.ApiError
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import org.koin.compose.viewmodel.koinViewModel
 import taskly.shared.generated.resources.*
+import com.example.taskly.ui.common.messageRes
 
 @Composable
 fun AuthRoute(
@@ -36,11 +36,4 @@ fun AuthRoute(
     }
 
     AuthScreen(state = state, snackbarHostState = snackbarHostState, onIntent = viewModel::onIntent)
-}
-
-private fun ApiError.messageRes(): StringResource = when (this) {
-    ApiError.InvalidCredentials -> Res.string.error_invalid_credentials
-    ApiError.Network -> Res.string.error_network
-    ApiError.Server -> Res.string.error_server
-    ApiError.Unknown -> Res.string.error_unknown
 }

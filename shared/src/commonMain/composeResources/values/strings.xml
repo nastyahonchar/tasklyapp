@@ -58,4 +58,11 @@
     <string name="error_unknown">Something went wrong</string>
     <string name="greeting_no_name">Good morning</string>
     <string name="sign_out">Sign out</string>
+
+    <string name="retry">Retry</string>
+    <string name="todos_empty">No tasks yet</string>
+    <string name="select_todo">Select a task to see details</string>
+    <string name="todo_number">Task #%1$d</string>
+    <string name="todo_status_done">Completed</string>
+    <string name="todo_status_active">In progress</string>
 </resources>

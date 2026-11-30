@@ -63,6 +63,10 @@ kotlin {
             implementation(libs.ktor.serialization.kotlinx.json)
             implementation(libs.ksafe)
             implementation(libs.compose.material3.adaptive)
+            implementation(libs.androidx.paging.common)
+            implementation(libs.androidx.paging.compose)
+            implementation(libs.compose.material3.adaptive.layout)
+            implementation(libs.compose.material3.adaptive.navigation)
         }
         jvmMain.dependencies {
             implementation(libs.ktor.client.cio)

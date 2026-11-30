@@ -2,20 +2,34 @@ package com.example.taskly.ui.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.paging.Pager
+import androidx.paging.PagingConfig
+import androidx.paging.PagingData
+import androidx.paging.cachedIn
+import androidx.paging.filter
 import com.example.taskly.domain.common.ApiError
 import com.example.taskly.domain.common.ApiResult
+import com.example.taskly.domain.model.Todo
 import com.example.taskly.domain.usecase.GetCurrentUserUseCase
+import com.example.taskly.domain.usecase.GetTodosPageUseCase
 import com.example.taskly.domain.usecase.IsLoggedInUseCase
 import com.example.taskly.domain.usecase.IsOnboardingCompletedUseCase
 import com.example.taskly.domain.usecase.LogoutUseCase
 import com.example.taskly.domain.usecase.SetOnboardingCompletedUseCase
+import com.example.taskly.ui.home.paging.TodoPagingSource
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+
+private const val TODOS_PAGE_SIZE = 20
 
 data class HomeState(
     val isChecking: Boolean = true,
@@ -39,6 +53,7 @@ class HomeViewModel(
     private val isLoggedIn: IsLoggedInUseCase,
     private val getCurrentUser: GetCurrentUserUseCase,
     private val logout: LogoutUseCase,
+    private val getTodosPage: GetTodosPageUseCase,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(HomeState())
@@ -47,12 +62,32 @@ class HomeViewModel(
     private val _effects = Channel<HomeEffect>(Channel.BUFFERED)
     val effects = _effects.receiveAsFlow()
 
+    private val _filter = MutableStateFlow(TodoFilter.ALL)
+    val filter: StateFlow<TodoFilter> = _filter.asStateFlow()
+
+    private val pagedTodos: Flow<PagingData<Todo>> = Pager(
+        config = PagingConfig(
+            pageSize = TODOS_PAGE_SIZE,
+            initialLoadSize = TODOS_PAGE_SIZE,
+            enablePlaceholders = false,
+        ),
+        pagingSourceFactory = { TodoPagingSource(getTodosPage) },
+    ).flow.cachedIn(viewModelScope)
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val todos: Flow<PagingData<Todo>> = _filter
+        .flatMapLatest { f -> pagedTodos.map { data -> data.filter { f.matches(it) } } }
+        .cachedIn(viewModelScope)
+
+    fun selectFilter(filter: TodoFilter) {
+        _filter.value = filter
+    }
+
     fun onIntent(intent: HomeIntent) {
         when (intent) {
             HomeIntent.CheckSession -> checkSession()
 
             HomeIntent.ShowOnboardingAgain -> viewModelScope.launch {
-                logout()
                 setOnboardingCompleted(false)
                 _state.value = HomeState()
                 _effects.send(HomeEffect.NavigateToOnboarding)
