@@ -12,7 +12,9 @@ class TodoRepositoryImpl(private val api: TodoApiService) : TodoRepository {
     override suspend fun getTodos(limit: Int, skip: Int): ApiResult<TodoPage> =
         api.getTodos(limit, skip).map { response ->
             TodoPage(
-                items = response.todos.map { Todo(id = it.id, title = it.todo, completed = it.completed) },
+                items = response.todos.map {
+                    Todo(id = it.id, title = it.todo, completed = it.completed, userId = it.userId)
+                },
                 total = response.total,
                 skip = response.skip,
             )

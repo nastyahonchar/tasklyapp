@@ -23,7 +23,7 @@ class AuthRepositoryImpl(
         }
 
     override suspend fun getCurrentUser(): ApiResult<User> =
-        api.getCurrentUser().map { User(username = it.username, firstName = it.firstName) }
+        api.getCurrentUser().map { User(username = it.username, firstName = it.firstName, email = it.email) }
 
     override suspend fun isLoggedIn(): Boolean = secureStorage.getAccessToken().isNotBlank()
 

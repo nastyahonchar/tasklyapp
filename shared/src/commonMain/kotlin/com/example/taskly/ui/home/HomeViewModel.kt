@@ -14,18 +14,22 @@ import com.example.taskly.domain.usecase.GetCurrentUserUseCase
 import com.example.taskly.domain.usecase.GetTodosPageUseCase
 import com.example.taskly.domain.usecase.IsLoggedInUseCase
 import com.example.taskly.domain.usecase.IsOnboardingCompletedUseCase
+import com.example.taskly.domain.usecase.ObserveSavedIdsUseCase
 import com.example.taskly.domain.usecase.LogoutUseCase
 import com.example.taskly.domain.usecase.SetOnboardingCompletedUseCase
+import com.example.taskly.domain.usecase.ToggleSavedTodoUseCase
 import com.example.taskly.ui.home.paging.TodoPagingSource
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -34,6 +38,8 @@ private const val TODOS_PAGE_SIZE = 20
 data class HomeState(
     val isChecking: Boolean = true,
     val userName: String = "",
+    val username: String = "",
+    val email: String = "",
 )
 
 sealed interface HomeIntent {
@@ -54,6 +60,8 @@ class HomeViewModel(
     private val getCurrentUser: GetCurrentUserUseCase,
     private val logout: LogoutUseCase,
     private val getTodosPage: GetTodosPageUseCase,
+    observeSavedIds: ObserveSavedIdsUseCase,
+    private val toggleSavedTodo: ToggleSavedTodoUseCase,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(HomeState())
@@ -81,6 +89,13 @@ class HomeViewModel(
 
     fun selectFilter(filter: TodoFilter) {
         _filter.value = filter
+    }
+
+    val savedIds: StateFlow<Set<Int>> = observeSavedIds()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
+
+    fun onToggleSaved(todo: Todo) {
+        viewModelScope.launch { toggleSavedTodo(todo) }
     }
 
     fun onIntent(intent: HomeIntent) {
@@ -117,7 +132,13 @@ class HomeViewModel(
 
     private suspend fun loadUser() {
         when (val result = getCurrentUser()) {
-            is ApiResult.Success -> _state.update { it.copy(userName = result.data.firstName) }
+            is ApiResult.Success -> _state.update {
+                it.copy(
+                    userName = result.data.firstName,
+                    username = result.data.username,
+                    email = result.data.email,
+                )
+            }
             is ApiResult.Failure -> if (result.error == ApiError.InvalidCredentials) {
                 logout()
                 _state.value = HomeState()

@@ -1,5 +1,6 @@
 package com.example.taskly.di
 
+import com.example.taskly.data.local.getDatabaseBuilder
 import eu.anifantakis.lib.ksafe.KSafe
 import eu.anifantakis.lib.ksafe.KSafeConfig
 import org.koin.core.module.Module
@@ -13,4 +14,5 @@ actual val platformModule: Module = module {
             config = KSafeConfig(appNamespace = "com.example.taskly"),
         )
     }
+    single { getDatabaseBuilder() }
 }

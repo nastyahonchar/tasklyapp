@@ -65,4 +65,26 @@
     <string name="todo_number">Справа №%1$d</string>
     <string name="todo_status_done">Виконано</string>
     <string name="todo_status_active">У процесі</string>
+
+    <string name="nav_network">Мережа</string>
+    <string name="nav_saved">Збережені</string>
+    <string name="nav_profile">Профіль</string>
+    <string name="refresh_list">Оновити</string>
+    <string name="save_todo">Зберегти</string>
+    <string name="unsave_todo">Прибрати зі збережених</string>
+    <string name="todo_saved">Збережено</string>
+    <string name="todo_author">Автор №%1$d</string>
+    <string name="saved_title">Збережені (%1$d)</string>
+    <string name="saved_empty">Поки нічого не збережено. Натисніть закладку біля справи у вкладці «Мережа».</string>
+    <string name="category_label">Категорія</string>
+    <string name="category_none">Без категорії</string>
+    <string name="categories_manage">Керувати</string>
+    <string name="categories_title">Категорії</string>
+    <string name="category_new_hint">Нова категорія</string>
+    <string name="category_add">Додати</string>
+    <string name="category_delete">Видалити категорію</string>
+    <string name="close">Закрити</string>
+    <string name="note_label">Нотатка</string>
+    <string name="note_save">Зберегти нотатку</string>
+    <string name="profile_avatar">Фото профілю</string>
 </resources>

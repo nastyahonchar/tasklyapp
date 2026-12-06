@@ -35,11 +35,14 @@ fun HomeRoute(
     } else {
         val todos = viewModel.todos.collectAsLazyPagingItems()
         val filter by viewModel.filter.collectAsState()
+        val savedIds by viewModel.savedIds.collectAsState()
         HomeScreen(
-            userName = state.userName,
+            state = state,
             todos = todos,
             filter = filter,
+            savedIds = savedIds,
             onFilterSelected = viewModel::selectFilter,
+            onToggleSaved = viewModel::onToggleSaved,
             onResetOnboarding = { viewModel.onIntent(HomeIntent.ShowOnboardingAgain) },
             onSignOut = { viewModel.onIntent(HomeIntent.SignOut) },
         )

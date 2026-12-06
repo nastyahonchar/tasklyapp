@@ -65,4 +65,26 @@
     <string name="todo_number">Task #%1$d</string>
     <string name="todo_status_done">Completed</string>
     <string name="todo_status_active">In progress</string>
+
+    <string name="nav_network">Network</string>
+    <string name="nav_saved">Saved</string>
+    <string name="nav_profile">Profile</string>
+    <string name="refresh_list">Refresh</string>
+    <string name="save_todo">Save</string>
+    <string name="unsave_todo">Remove from saved</string>
+    <string name="todo_saved">Saved</string>
+    <string name="todo_author">Author #%1$d</string>
+    <string name="saved_title">Saved (%1$d)</string>
+    <string name="saved_empty">Nothing saved yet. Tap the bookmark on a task in the Network tab.</string>
+    <string name="category_label">Category</string>
+    <string name="category_none">No category</string>
+    <string name="categories_manage">Manage</string>
+    <string name="categories_title">Categories</string>
+    <string name="category_new_hint">New category</string>
+    <string name="category_add">Add</string>
+    <string name="category_delete">Delete category</string>
+    <string name="close">Close</string>
+    <string name="note_label">Note</string>
+    <string name="note_save">Save note</string>
+    <string name="profile_avatar">Profile picture</string>
 </resources>
