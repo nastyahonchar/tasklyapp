@@ -9,13 +9,14 @@ import com.example.taskly.domain.model.SavedTodo
 import com.example.taskly.domain.model.Todo
 import kotlin.time.Clock
 
-fun Todo.toEntity(): SavedTodoEntity = SavedTodoEntity(
-    id = id,
-    title = title,
-    completed = false,
-    userId = userId,
-    savedAt = Clock.System.now().toEpochMilliseconds(),
-)
+fun Todo.toEntity(savedAt: Long = Clock.System.now().toEpochMilliseconds()): SavedTodoEntity =
+    SavedTodoEntity(
+        id = id,
+        title = title,
+        completed = false,
+        userId = userId,
+        savedAt = savedAt,
+    )
 
 fun CategoryEntity.toDomain(todoCount: Int = 0): Category =
     Category(id = id, name = name, todoCount = todoCount)

@@ -1,6 +1,7 @@
 package com.example.taskly.data.repository
 
 import com.example.taskly.data.auth.service.AuthApiService
+import com.example.taskly.data.auth.mapper.toDomain
 import com.example.taskly.data.security.SecureStorage
 import com.example.taskly.domain.common.ApiResult
 import com.example.taskly.domain.common.map
@@ -23,7 +24,7 @@ class AuthRepositoryImpl(
         }
 
     override suspend fun getCurrentUser(): ApiResult<User> =
-        api.getCurrentUser().map { User(username = it.username, firstName = it.firstName, email = it.email) }
+        api.getCurrentUser().map { it.toDomain() }
 
     override suspend fun isLoggedIn(): Boolean = secureStorage.getAccessToken().isNotBlank()
 
