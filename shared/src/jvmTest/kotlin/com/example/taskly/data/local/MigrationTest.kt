@@ -12,6 +12,11 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 
+/**
+ * Створює базу старої версії зі схем `shared/schemas`, виконує міграції
+ * і дає Room перевірити, що отримана схема збігається з очікуваною.
+ * Рядки вставляємо чистим SQL: DAO завжди працюють із найновішою схемою.
+ */
 class MigrationTest {
 
     @get:Rule
@@ -33,6 +38,7 @@ class MigrationTest {
 
         val connection = helper.runMigrationsAndValidate(2)
 
+        // дані збереглися, а нова колонка отримала значення за замовчуванням
         connection.querySingleRow("SELECT title, completed, user_id, saved_at FROM saved_todos WHERE id = 1") {
             assertEquals("Watch a movie", getText(0))
             assertEquals(0, getLong(1))
@@ -41,6 +47,29 @@ class MigrationTest {
         }
         connection.querySingleRow("SELECT COUNT(*) FROM saved_todos WHERE saved_at = 0") {
             assertEquals(2, getLong(0))
+        }
+        connection.close()
+    }
+
+    @Test
+    fun migrate2To3_renamedColumnKeepsData() = runTest {
+        helper.createDatabase(2).apply {
+            execSQL("INSERT INTO saved_todos (id, title, completed, user_id, category_id, saved_at) VALUES (1, 'Watch a movie', 0, 5, NULL, 1000)")
+            execSQL("INSERT INTO saved_todos (id, title, completed, user_id, category_id, saved_at) VALUES (2, 'Memorize a poem', 1, 7, NULL, 2000)")
+            close()
+        }
+
+        val connection = helper.runMigrationsAndValidate(3)
+
+        connection.querySingleRow("SELECT title, is_done, saved_at FROM saved_todos WHERE id = 1") {
+            assertEquals("Watch a movie", getText(0))
+            assertEquals(0, getLong(1))
+            assertEquals(1000, getLong(2))
+        }
+        connection.querySingleRow("SELECT title, is_done, saved_at FROM saved_todos WHERE id = 2") {
+            assertEquals("Memorize a poem", getText(0))
+            assertEquals(1, getLong(1))
+            assertEquals(2000, getLong(2))
         }
         connection.close()
     }

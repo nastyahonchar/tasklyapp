@@ -22,6 +22,7 @@ data class SavedTodoEntity(
     @PrimaryKey
     val id: Int,
     val title: String,
+    @ColumnInfo(name = "is_done")
     val completed: Boolean,
     @ColumnInfo(name = "user_id")
     val userId: Int,

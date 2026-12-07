@@ -26,7 +26,7 @@ interface SavedTodoDao {
     @Query("DELETE FROM saved_todos WHERE id = :id")
     suspend fun deleteById(id: Int): Int
 
-    @Query("UPDATE saved_todos SET completed = :completed WHERE id = :id")
+    @Query("UPDATE saved_todos SET is_done = :completed WHERE id = :id")
     suspend fun setCompleted(id: Int, completed: Boolean): Int
 
     @Query("UPDATE saved_todos SET category_id = :categoryId WHERE id = :id")

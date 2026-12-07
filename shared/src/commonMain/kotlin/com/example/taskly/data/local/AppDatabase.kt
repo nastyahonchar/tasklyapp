@@ -19,10 +19,11 @@ const val DATABASE_FILE_NAME = "taskly.db"
 
 @Database(
     entities = [SavedTodoEntity::class, CategoryEntity::class, TodoNoteEntity::class],
-    version = 2,
+    version = 3,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
+        AutoMigration(from = 2, to = 3, spec = Migration2To3::class),
     ],
 )
 @ConstructedBy(AppDatabaseConstructor::class)
