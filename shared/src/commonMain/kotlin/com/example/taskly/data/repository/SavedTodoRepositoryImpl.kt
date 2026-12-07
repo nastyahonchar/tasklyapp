@@ -44,9 +44,10 @@ class SavedTodoRepositoryImpl(
         savedTodoDao.setCategory(id, categoryId)
     }
 
-    override suspend fun setNote(id: Int, note: String) {
-        val text = note.trim()
-        if (text.isEmpty()) todoNoteDao.deleteByTodoId(id)
-        else todoNoteDao.insert(TodoNoteEntity(todoId = id, content = text))
+    override suspend fun setNote(id: Int, summary: String, details: String) {
+        val title = summary.trim()
+        val rest = details.trim()
+        if (title.isEmpty() && rest.isEmpty()) todoNoteDao.deleteByTodoId(id)
+        else todoNoteDao.insert(TodoNoteEntity(todoId = id, summary = title, details = rest))
     }
 }

@@ -6,5 +6,6 @@ data class SavedTodo(
     val completed: Boolean,
     val userId: Int,
     val category: Category?,
-    val note: String,
+    val noteSummary: String,
+    val noteDetails: String,
 )

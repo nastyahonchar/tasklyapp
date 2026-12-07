@@ -28,5 +28,6 @@ fun SavedTodoWithNote.toDomain(category: CategoryEntity?): SavedTodo = SavedTodo
     completed = todo.completed,
     userId = todo.userId,
     category = category?.toDomain(),
-    note = note?.content.orEmpty(),
+    noteSummary = note?.summary.orEmpty(),
+    noteDetails = note?.details.orEmpty(),
 )

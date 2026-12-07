@@ -34,7 +34,7 @@ sealed interface SavedIntent {
     data class SelectStatus(val filter: TodoFilter) : SavedIntent
     data class ToggleCompleted(val id: Int, val completed: Boolean) : SavedIntent
     data class Remove(val id: Int) : SavedIntent
-    data class SaveNote(val id: Int, val note: String) : SavedIntent
+    data class SaveNote(val id: Int, val summary: String, val details: String) : SavedIntent
     data class SetCategory(val id: Int, val categoryId: Long?) : SavedIntent
     data class AddCategory(val name: String) : SavedIntent
     data class DeleteCategory(val id: Long) : SavedIntent
@@ -79,7 +79,7 @@ class SavedViewModel(
             is SavedIntent.SelectStatus -> selectedStatus.value = intent.filter
             is SavedIntent.ToggleCompleted -> launch { setCompleted(intent.id, intent.completed) }
             is SavedIntent.Remove -> launch { removeSavedTodo(intent.id) }
-            is SavedIntent.SaveNote -> launch { setNote(intent.id, intent.note) }
+            is SavedIntent.SaveNote -> launch { setNote(intent.id, intent.summary, intent.details) }
             is SavedIntent.SetCategory -> launch { setCategory(intent.id, intent.categoryId) }
             is SavedIntent.AddCategory -> launch { addCategory(intent.name) }
             is SavedIntent.DeleteCategory -> launch { deleteCategory(intent.id) }

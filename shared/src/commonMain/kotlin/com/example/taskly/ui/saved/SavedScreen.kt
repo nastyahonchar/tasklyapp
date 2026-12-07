@@ -45,6 +45,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.taskly.domain.model.Category
 import com.example.taskly.domain.model.SavedTodo
@@ -242,6 +243,15 @@ private fun SavedCard(
                     style = MaterialTheme.typography.titleMedium,
                     textDecoration = if (todo.completed) TextDecoration.LineThrough else null,
                 )
+                if (todo.noteSummary.isNotEmpty()) {
+                    Text(
+                        todo.noteSummary,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
                 if (todo.category != null) {
                     Surface(
                         shape = RoundedCornerShape(6.dp),
@@ -313,17 +323,25 @@ private fun SavedDetailPane(
                 }
             }
 
-            var text by remember(todo.id, todo.note) { mutableStateOf(todo.note) }
+            var summary by remember(todo.id, todo.noteSummary) { mutableStateOf(todo.noteSummary) }
+            var details by remember(todo.id, todo.noteDetails) { mutableStateOf(todo.noteDetails) }
             OutlinedTextField(
-                value = text,
-                onValueChange = { text = it },
-                label = { Text(stringResource(Res.string.note_label)) },
+                value = summary,
+                onValueChange = { summary = it },
+                label = { Text(stringResource(Res.string.note_summary_label)) },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+            )
+            OutlinedTextField(
+                value = details,
+                onValueChange = { details = it },
+                label = { Text(stringResource(Res.string.note_details_label)) },
                 modifier = Modifier.fillMaxWidth(),
                 minLines = 3,
             )
             Button(
-                onClick = { onIntent(SavedIntent.SaveNote(todo.id, text)) },
-                enabled = text.trim() != todo.note,
+                onClick = { onIntent(SavedIntent.SaveNote(todo.id, summary, details)) },
+                enabled = summary.trim() != todo.noteSummary || details.trim() != todo.noteDetails,
             ) { Text(stringResource(Res.string.note_save)) }
         }
     }

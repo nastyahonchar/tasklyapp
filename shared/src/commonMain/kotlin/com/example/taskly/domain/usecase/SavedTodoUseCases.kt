@@ -32,7 +32,8 @@ class SetSavedTodoCategoryUseCase(private val repository: SavedTodoRepository) {
 }
 
 class SetSavedTodoNoteUseCase(private val repository: SavedTodoRepository) {
-    suspend operator fun invoke(id: Int, note: String) = repository.setNote(id, note)
+    suspend operator fun invoke(id: Int, summary: String, details: String) =
+        repository.setNote(id, summary, details)
 }
 
 class ObserveCategoriesUseCase(private val repository: CategoryRepository) {

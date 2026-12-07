@@ -85,6 +85,8 @@
     <string name="category_delete">Видалити категорію</string>
     <string name="close">Закрити</string>
     <string name="note_label">Нотатка</string>
+    <string name="note_summary_label">Заголовок нотатки</string>
+    <string name="note_details_label">Деталі</string>
     <string name="note_save">Зберегти нотатку</string>
     <string name="profile_avatar">Фото профілю</string>
 </resources>

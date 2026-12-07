@@ -20,5 +20,6 @@ data class TodoNoteEntity(
     @PrimaryKey
     @ColumnInfo(name = "todo_id")
     val todoId: Int,
-    val content: String,
+    val summary: String,
+    val details: String,
 )

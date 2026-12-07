@@ -11,5 +11,5 @@ interface SavedTodoRepository {
     suspend fun remove(id: Int)
     suspend fun setCompleted(id: Int, completed: Boolean)
     suspend fun setCategory(id: Int, categoryId: Long?)
-    suspend fun setNote(id: Int, note: String)
+    suspend fun setNote(id: Int, summary: String, details: String)
 }

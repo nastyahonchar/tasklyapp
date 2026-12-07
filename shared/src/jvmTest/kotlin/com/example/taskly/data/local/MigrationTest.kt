@@ -12,11 +12,6 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 
-/**
- * Створює базу старої версії зі схем `shared/schemas`, виконує міграції
- * і дає Room перевірити, що отримана схема збігається з очікуваною.
- * Рядки вставляємо чистим SQL: DAO завжди працюють із найновішою схемою.
- */
 class MigrationTest {
 
     @get:Rule
@@ -38,7 +33,6 @@ class MigrationTest {
 
         val connection = helper.runMigrationsAndValidate(2)
 
-        // дані збереглися, а нова колонка отримала значення за замовчуванням
         connection.querySingleRow("SELECT title, completed, user_id, saved_at FROM saved_todos WHERE id = 1") {
             assertEquals("Watch a movie", getText(0))
             assertEquals(0, getLong(1))
@@ -71,6 +65,66 @@ class MigrationTest {
             assertEquals(1, getLong(1))
             assertEquals(2000, getLong(2))
         }
+        connection.close()
+    }
+
+    @Test
+    fun migrate3To4_splitsNoteIntoSummaryAndDetails() = runTest {
+        helper.createDatabase(3).apply {
+            for (id in 1..4) {
+                execSQL("INSERT INTO saved_todos (id, title, is_done, user_id, category_id, saved_at) VALUES ($id, 'Todo $id', 0, 1, NULL, 0)")
+            }
+            execSQL("INSERT INTO todo_notes (todo_id, content) VALUES (1, 'Buy tickets\nFriday evening\nCheck the price')")
+            execSQL("INSERT INTO todo_notes (todo_id, content) VALUES (2, 'Only one line')")
+            execSQL("INSERT INTO todo_notes (todo_id, content) VALUES (3, 'Poem\n\nStanza one\n\nStanza two')")
+            close()
+        }
+
+        val connection = helper.runMigrationsAndValidate(4, listOf(MIGRATION_3_4))
+
+        connection.querySingleRow("SELECT summary, details FROM todo_notes WHERE todo_id = 1") {
+            assertEquals("Buy tickets", getText(0))
+            assertEquals("Friday evening\nCheck the price", getText(1))
+        }
+        connection.querySingleRow("SELECT summary, details FROM todo_notes WHERE todo_id = 2") {
+            assertEquals("Only one line", getText(0))
+            assertEquals("", getText(1))
+        }
+        connection.querySingleRow("SELECT summary, details FROM todo_notes WHERE todo_id = 3") {
+            assertEquals("Poem", getText(0))
+            assertEquals("Stanza one\n\nStanza two", getText(1))
+        }
+        connection.querySingleRow("SELECT COUNT(*) FROM todo_notes WHERE todo_id = 4") {
+            assertEquals(0, getLong(0))
+        }
+        connection.close()
+    }
+
+    @Test
+    fun migrate3To4_keepsIdsAndRelations() = runTest {
+        helper.createDatabase(3).apply {
+            execSQL("INSERT INTO categories (id, name) VALUES (1, 'Home')")
+            execSQL("INSERT INTO saved_todos (id, title, is_done, user_id, category_id, saved_at) VALUES (10, 'Watch a movie', 1, 5, 1, 777)")
+            execSQL("INSERT INTO todo_notes (todo_id, content) VALUES (10, 'Comedy\nWith friends')")
+            close()
+        }
+
+        val connection = helper.runMigrationsAndValidate(4, listOf(MIGRATION_3_4))
+
+        connection.querySingleRow(
+            "SELECT t.title, t.is_done, t.saved_at, c.name, n.todo_id, n.summary " +
+                    "FROM saved_todos t " +
+                    "JOIN categories c ON c.id = t.category_id " +
+                    "JOIN todo_notes n ON n.todo_id = t.id WHERE t.id = 10"
+        ) {
+            assertEquals("Watch a movie", getText(0))
+            assertEquals(1, getLong(1))
+            assertEquals(777, getLong(2))
+            assertEquals("Home", getText(3))
+            assertEquals(10, getLong(4))
+            assertEquals("Comedy", getText(5))
+        }
+        connection.prepare("PRAGMA foreign_key_check").use { assertTrue(!it.step(), "foreign_key_check must be empty") }
         connection.close()
     }
 }
