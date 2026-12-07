@@ -1,5 +1,6 @@
 package com.example.taskly.data.local
 
+import androidx.room3.AutoMigration
 import androidx.room3.ConstructedBy
 import androidx.room3.Database
 import androidx.room3.RoomDatabase
@@ -18,8 +19,11 @@ const val DATABASE_FILE_NAME = "taskly.db"
 
 @Database(
     entities = [SavedTodoEntity::class, CategoryEntity::class, TodoNoteEntity::class],
-    version = 1,
+    version = 2,
     exportSchema = true,
+    autoMigrations = [
+        AutoMigration(from = 1, to = 2),
+    ],
 )
 @ConstructedBy(AppDatabaseConstructor::class)
 abstract class AppDatabase : RoomDatabase() {
@@ -28,13 +32,11 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun todoNoteDao(): TodoNoteDao
 }
 
-// Room генерує `actual`-реалізацію для кожної платформи
 @Suppress("KotlinNoActualForExpect")
 expect object AppDatabaseConstructor : RoomDatabaseConstructor<AppDatabase> {
     override fun initialize(): AppDatabase
 }
 
-/** Спільна конфігурація; на платформі відрізняється лише builder (місце файлу бази). */
 fun getRoomDatabase(builder: RoomDatabase.Builder<AppDatabase>): AppDatabase =
     builder
         .setDriver(BundledSQLiteDriver())

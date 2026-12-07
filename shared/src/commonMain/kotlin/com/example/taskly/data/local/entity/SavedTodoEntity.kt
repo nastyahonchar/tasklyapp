@@ -27,4 +27,6 @@ data class SavedTodoEntity(
     val userId: Int,
     @ColumnInfo(name = "category_id")
     val categoryId: Long? = null,
+    @ColumnInfo(name = "saved_at", defaultValue = "0")
+    val savedAt: Long = 0,
 )

@@ -32,13 +32,13 @@ interface SavedTodoDao {
     @Query("UPDATE saved_todos SET category_id = :categoryId WHERE id = :id")
     suspend fun setCategory(id: Int, categoryId: Long?): Int
 
-    @Query("SELECT * FROM saved_todos ORDER BY id DESC")
+    @Query("SELECT * FROM saved_todos ORDER BY saved_at DESC, id DESC")
     fun observeAll(): Flow<List<SavedTodoEntity>>
 
     @Query("SELECT id FROM saved_todos")
     fun observeIds(): Flow<List<Int>>
 
     @Transaction
-    @Query("SELECT * FROM saved_todos ORDER BY id DESC")
+    @Query("SELECT * FROM saved_todos ORDER BY saved_at DESC, id DESC")
     fun observeSavedTodosWithNote(): Flow<List<SavedTodoWithNote>>
 }

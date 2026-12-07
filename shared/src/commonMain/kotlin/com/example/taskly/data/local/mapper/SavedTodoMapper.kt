@@ -7,9 +7,15 @@ import com.example.taskly.data.local.relation.SavedTodoWithNote
 import com.example.taskly.domain.model.Category
 import com.example.taskly.domain.model.SavedTodo
 import com.example.taskly.domain.model.Todo
+import kotlin.time.Clock
 
-fun Todo.toEntity(): SavedTodoEntity =
-    SavedTodoEntity(id = id, title = title, completed = false, userId = userId)
+fun Todo.toEntity(): SavedTodoEntity = SavedTodoEntity(
+    id = id,
+    title = title,
+    completed = false,
+    userId = userId,
+    savedAt = Clock.System.now().toEpochMilliseconds(),
+)
 
 fun CategoryEntity.toDomain(todoCount: Int = 0): Category =
     Category(id = id, name = name, todoCount = todoCount)
